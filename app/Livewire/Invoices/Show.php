@@ -5,6 +5,7 @@ namespace App\Livewire\Invoices;
 use App\Actions\BuildWhatsappMessage;
 use App\Actions\RecordPayment;
 use App\Models\Invoice;
+use App\Models\Payment;
 use Illuminate\Support\Facades\Gate;
 use InvalidArgumentException;
 use Livewire\Component;
@@ -27,7 +28,7 @@ class Show extends Component
 
     public function bayar(): void
     {
-        $this->authorize('create', \App\Models\Payment::class);
+        $this->authorize('create', Payment::class);
 
         $this->validate([
             'amount' => 'required|integer|min:1',
@@ -59,7 +60,7 @@ class Show extends Component
 
         return view('livewire.invoices.show', [
             'waUrl' => app(BuildWhatsappMessage::class)->toWhatsappUrl($this->invoice),
-            'canRecordPayment' => Gate::allows('create', \App\Models\Payment::class),
+            'canRecordPayment' => Gate::allows('create', Payment::class),
         ]);
     }
 }

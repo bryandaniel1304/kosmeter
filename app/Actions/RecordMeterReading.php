@@ -31,7 +31,7 @@ class RecordMeterReading
      * }  $data
      *
      * @throws InvalidArgumentException jika sudah ada pembacaan untuk kamar+periode ini,
-     *                                   atau jika pembacaan anomali belum dikonfirmasi.
+     *                                  atau jika pembacaan anomali belum dikonfirmasi.
      */
     public function execute(array $data): MeterReading
     {

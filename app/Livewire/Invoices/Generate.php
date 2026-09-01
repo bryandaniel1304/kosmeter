@@ -31,7 +31,7 @@ class Generate extends Component
 
     public function render()
     {
-        $activeLeases = Lease::query()->with(['room.property'])->where('status', 'active')->get();
+        $activeLeases = Lease::query()->with(['room.property', 'tenant'])->where('status', 'active')->get();
 
         $alreadyIssued = Invoice::query()
             ->where('period_label', $this->period)

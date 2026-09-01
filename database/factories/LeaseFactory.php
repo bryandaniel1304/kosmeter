@@ -2,12 +2,13 @@
 
 namespace Database\Factories;
 
+use App\Models\Lease;
 use App\Models\Room;
 use App\Models\Tenant;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Lease>
+ * @extends Factory<Lease>
  */
 class LeaseFactory extends Factory
 {

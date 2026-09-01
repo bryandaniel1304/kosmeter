@@ -2,12 +2,13 @@
 
 namespace Database\Factories;
 
+use App\Models\Invoice;
 use App\Models\Lease;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Invoice>
+ * @extends Factory<Invoice>
  */
 class InvoiceFactory extends Factory
 {

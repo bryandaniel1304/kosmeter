@@ -5,7 +5,6 @@ namespace App\Livewire;
 use App\Models\Invoice;
 use App\Models\Lease;
 use App\Models\Room;
-use Illuminate\Support\Carbon;
 use Livewire\Component;
 
 class Dashboard extends Component
