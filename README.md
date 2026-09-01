@@ -1,66 +1,126 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# KOSMETER — Meteran & Tagihan Kos Otomatis
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplikasi pencatatan meteran listrik dan penagihan bulanan untuk kos dengan listrik
+per kamar, dibangun dengan Laravel 11 + Livewire 3. Menjawab masalah yang paling
+sering bikin ribut dengan penghuni: **"listrik saya kok segini, buktinya mana?"**
 
-## About Laravel
+## Fitur Utama
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- Master properti, kamar (kode, lantai, harga sewa, status kosong/terisi/perbaikan),
+  penghuni, dan kontrak sewa (dengan validasi tanggal tumpang tindih per kamar).
+- **Input meteran massal** — satu halaman berisi seluruh kamar, angka bulan lalu
+  tampil di sebelah kolom input, selisih & estimasi biaya dihitung live saat diketik,
+  upload foto meteran langsung dari kamera HP.
+- **Deteksi anomali pembacaan meteran** — angka yang lebih kecil dari sebelumnya atau
+  selisihnya >3x rata-rata historis kamar itu ditahan dan minta konfirmasi eksplisit
+  sebelum tersimpan.
+- Terbitkan tagihan bulanan gabungan (sewa + listrik dari pembacaan meteran + air +
+  biaya tetap seperti wifi/sampah) untuk seluruh kontrak aktif sekali klik. Baris
+  listrik selalu tertaut ke bukti pembacaan meterannya.
+- Pencatatan pembayaran (boleh sebagian), status tagihan dihitung ulang otomatis.
+- Halaman tagihan publik (`/t/{token}`) + QR code — penghuni bisa buka tanpa login,
+  lengkap dengan angka meteran sebelum/sesudah dan foto buktinya.
+- Dashboard: okupansi kamar, tunggakan terbesar, kontrak yang akan berakhir dalam
+  30 hari, dan grafik ringkas konsumsi listrik per kamar.
+- Generator pesan WhatsApp siap kirim berisi rincian tagihan + link.
+- Export rekap bulanan ke PDF dan Excel.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Tech Stack
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+Laravel 11, Livewire 3 + Breeze, Tailwind CSS 3 + Alpine.js, MySQL 8 (SQLite untuk
+development/testing), barryvdh/laravel-dompdf, maatwebsite/excel,
+simplesoftwareio/simple-qrcode, intervention/image, Pest.
 
-## Learning Laravel
+## Instalasi
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+Butuh PHP 8.2+ (dengan ekstensi `gd` aktif untuk QR code), Composer, dan Node.js.
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+```bash
+composer install
+npm install
+cp .env.example .env
+php artisan key:generate
+```
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+Secara default `.env` memakai SQLite (`database/database.sqlite`) supaya bisa
+langsung jalan tanpa setup server database. Untuk produksi, ganti `DB_CONNECTION`
+ke `mysql` dan isi kredensial `DB_HOST`/`DB_DATABASE`/`DB_USERNAME`/`DB_PASSWORD`
+di `.env`.
 
-## Laravel Sponsors
+```bash
+touch database/database.sqlite
+php artisan migrate:fresh --seed
+php artisan storage:link
+npm run build
+php artisan serve
+```
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+Buka `http://localhost:8000`.
 
-### Premium Partners
+> Catatan: ekstensi PHP `gd` harus aktif (`extension=gd` di `php.ini`) supaya
+> pembuatan QR code pada halaman tagihan berfungsi.
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
+## Kredensial Demo
 
-## Contributing
+Seeder membuat 1 properti ("Kos Melati"), 20 kamar (17 terisi), 12 bulan riwayat
+pembacaan meteran per kamar terisi (bulan berjalan sengaja dibiarkan kosong untuk
+demo "Input Meteran"), 1 pembacaan anomali yang sengaja disisipkan, dan tagihan
+campuran lunas/sebagian/menunggak.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+| Peran | Email | Password |
+|---|---|---|
+| Owner | owner@kosmeter.test | password |
+| Pengelola | pengelola@kosmeter.test | password |
 
-## Code of Conduct
+Owner bisa mengubah tarif, menerbitkan/menghapus tagihan, dan mengelola kontrak.
+Pengelola hanya bisa mencatat meteran dan pembayaran.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Penghuni tidak login — kirimkan link tagihan (`/t/{token}`) lewat tombol
+**Kirim WhatsApp** di halaman detail tagihan.
 
-## Security Vulnerabilities
+## Menjalankan Test
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```bash
+php artisan test
+```
 
-## License
+## Struktur Penting
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+- `app/Actions/` — business logic inti: `RecordMeterReading`, `DetectReadingAnomaly`,
+  `SaveLease`, `GenerateInvoicesForPeriod`, `RecordPayment`, `RecalculateInvoiceStatus`,
+  `BuildWhatsappMessage`.
+- `app/Observers/PaymentObserver.php` — sumber tunggal yang menghitung ulang
+  `paid_total` dan `status` tagihan setiap kali pembayaran berubah.
+- `app/Policies/` — otorisasi owner vs pengelola (pengelola boleh mencatat meteran
+  & pembayaran, tidak boleh mengubah tarif, mengelola kontrak, atau menghapus tagihan).
+- `app/Livewire/` — komponen halaman (dashboard, kamar, penghuni, kontrak, input
+  meteran massal, tagihan, biaya, properti).
+- `resources/views/public/` — halaman tagihan publik tanpa login.
+- `resources/views/pdf/` — template export PDF (dompdf).
+
+## Aturan Pembulatan Uang
+
+Uang disimpan sebagai integer rupiah. Tarif per kWh boleh desimal (mis. Rp1.444,70),
+tapi setiap baris tagihan dibulatkan ke rupiah terdekat dengan `round()` PHP standar
+(round half away from zero) sebelum disimpan — lihat `GenerateInvoicesForPeriod`.
+
+## Rencana Fase 2 (belum dikerjakan)
+
+- **OCR foto meteran otomatis.** Saat ini foto hanya disimpan sebagai bukti; angka
+  tetap diketik manual. Kolom `meter_readings.source` sudah menyediakan nilai
+  `ocr` untuk diaktifkan nanti tanpa migration ulang.
+- **Integrasi sensor IoT / ESP32.** Kolom `meter_readings.source` juga sudah
+  menyediakan nilai `iot` untuk kamar yang meterannya dibaca otomatis oleh sensor.
+- Payment gateway untuk pembayaran online oleh penghuni.
+- Portal pencarian kos untuk calon penghuni.
+
+## Definisi Selesai
+
+- Pemilik kos bisa mencatat meteran 20 kamar dari HP dalam waktu <10 menit lewat
+  halaman Input Meteran Massal.
+- Seluruh tagihan bulan itu bisa diterbitkan dengan satu klik dari halaman
+  Terbitkan Tagihan.
+- Link tagihan bisa dikirim ke penghuni lewat tombol Kirim WhatsApp.
+- Saat penghuni protes soal tagihan listriknya, pemilik cukup membuka satu layar
+  (detail tagihan) yang menunjukkan angka meteran bulan lalu, bulan ini, dan foto
+  buktinya.
