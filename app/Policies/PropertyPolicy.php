@@ -18,6 +18,14 @@ class PropertyPolicy
     }
 
     /**
+     * Hanya owner yang boleh menambah properti baru.
+     */
+    public function create(User $user): bool
+    {
+        return $user->isOwner();
+    }
+
+    /**
      * Hanya owner yang boleh mengubah tarif listrik/air properti.
      */
     public function update(User $user, Property $property): bool

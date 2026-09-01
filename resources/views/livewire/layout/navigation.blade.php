@@ -29,10 +29,33 @@ new class extends Component
                 </div>
 
                 <!-- Navigation Links -->
-                <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
+                <div class="hidden space-x-6 sm:-my-px sm:ms-10 sm:flex">
                     <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')" wire:navigate>
-                        {{ __('Dashboard') }}
+                        Dashboard
                     </x-nav-link>
+                    <x-nav-link :href="route('meter-readings.bulk')" :active="request()->routeIs('meter-readings.*')" wire:navigate>
+                        Input Meteran
+                    </x-nav-link>
+                    <x-nav-link :href="route('invoices.index')" :active="request()->routeIs('invoices.*')" wire:navigate>
+                        Tagihan
+                    </x-nav-link>
+                    <x-nav-link :href="route('leases.index')" :active="request()->routeIs('leases.*')" wire:navigate>
+                        Kontrak
+                    </x-nav-link>
+                    <x-nav-link :href="route('rooms.index')" :active="request()->routeIs('rooms.*')" wire:navigate>
+                        Kamar
+                    </x-nav-link>
+                    <x-nav-link :href="route('tenants.index')" :active="request()->routeIs('tenants.*')" wire:navigate>
+                        Penghuni
+                    </x-nav-link>
+                    @if (auth()->user()->isOwner())
+                        <x-nav-link :href="route('properties.index')" :active="request()->routeIs('properties.*')" wire:navigate>
+                            Properti
+                        </x-nav-link>
+                        <x-nav-link :href="route('charges.index')" :active="request()->routeIs('charges.*')" wire:navigate>
+                            Biaya
+                        </x-nav-link>
+                    @endif
                 </div>
             </div>
 
@@ -82,8 +105,31 @@ new class extends Component
     <div :class="{'block': open, 'hidden': ! open}" class="hidden sm:hidden">
         <div class="pt-2 pb-3 space-y-1">
             <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')" wire:navigate>
-                {{ __('Dashboard') }}
+                Dashboard
             </x-responsive-nav-link>
+            <x-responsive-nav-link :href="route('meter-readings.bulk')" :active="request()->routeIs('meter-readings.*')" wire:navigate>
+                Input Meteran
+            </x-responsive-nav-link>
+            <x-responsive-nav-link :href="route('invoices.index')" :active="request()->routeIs('invoices.*')" wire:navigate>
+                Tagihan
+            </x-responsive-nav-link>
+            <x-responsive-nav-link :href="route('leases.index')" :active="request()->routeIs('leases.*')" wire:navigate>
+                Kontrak
+            </x-responsive-nav-link>
+            <x-responsive-nav-link :href="route('rooms.index')" :active="request()->routeIs('rooms.*')" wire:navigate>
+                Kamar
+            </x-responsive-nav-link>
+            <x-responsive-nav-link :href="route('tenants.index')" :active="request()->routeIs('tenants.*')" wire:navigate>
+                Penghuni
+            </x-responsive-nav-link>
+            @if (auth()->user()->isOwner())
+                <x-responsive-nav-link :href="route('properties.index')" :active="request()->routeIs('properties.*')" wire:navigate>
+                    Properti
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('charges.index')" :active="request()->routeIs('charges.*')" wire:navigate>
+                    Biaya
+                </x-responsive-nav-link>
+            @endif
         </div>
 
         <!-- Responsive Settings Options -->
